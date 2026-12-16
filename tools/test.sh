@@ -1,0 +1,40 @@
+#!/bin/bash
+# Runs the headless test suite in a throwaway Godot project.
+# Usage: GODOT=/path/to/Godot tools/test.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# Untracked tools/local.env may set GODOT=/path/to/Godot for this machine.
+[ -f tools/local.env ] && . tools/local.env
+GODOT="${GODOT:-$(command -v godot || true)}"
+[ -x "$GODOT" ] || { echo "Godot binary not found, set GODOT=..."; exit 2; }
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/sw-tests.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$WORK/mods"
+cp -R mods/sw_core "$WORK/mods/"
+cp -R tests "$WORK/"
+cp "$GODOT" "$WORK/Godot"
+touch "$WORK/_sc_"
+mkdir -p "$WORK/.godot"
+echo "list=[]" > "$WORK/.godot/global_script_class_cache.cfg"
+cat > "$WORK/project.godot" <<'CFG'
+config_version=5
+[application]
+config/name="SwTests"
+run/main_scene="res://runner.tscn"
+CFG
+cat > "$WORK/runner.tscn" <<'SCN'
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/runner.gd" id="1"]
+[node name="Runner" type="Node"]
+script = ExtResource("1")
+SCN
+
+cd "$WORK"
+set +e
+HOME="$WORK" ./Godot --headless --log-file "$WORK/test.log" --quit-after 600 >/dev/null 2>&1
+code=$?
+set -e
+grep -E "^(FAIL|RESULT)|SCRIPT ERROR|Parse Error|ERROR:" "$WORK/test.log" || true
+grep -q "^RESULT" "$WORK/test.log" || { echo "runner did not finish"; exit 1; }
+exit $code
