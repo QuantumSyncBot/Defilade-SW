@@ -1,0 +1,9 @@
+{
+	"id": "sw_core",
+	"name": "SW Core",
+	"version": "0.1.0",
+	"author": "QuantumSyncBot",
+	"description": "Shared library for the Star Wars mods: game adapter and change lifecycle. Does nothing on its own.",
+	"priority": 10,
+	"entry": ""
+}

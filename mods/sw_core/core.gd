@@ -1,0 +1,42 @@
+extends RefCounted
+## Entry point of the sw_core library.
+##
+## Every content mod creates its own instance, so each mod reverts only its own
+## changes. DefiladeSE compiles scripts from source, which rules out preload and
+## class_name; the library therefore loads its parts through the mod's API.
+##
+## [codeblock]
+## const CORE_PATH := "../sw_core/core.gd"
+## var _core: RefCounted
+##
+## func _mod_init(api: Object) -> void:
+##     _core = api.load_script(CORE_PATH).new(api)
+##
+## func _mod_unload() -> void:
+##     _core.shutdown()
+## [/codeblock]
+
+const LIBRARY_DIR := "../sw_core/"
+const EVENT_MATCH_ENDED := "match_ended"
+
+var adapter: RefCounted
+var lifecycle: RefCounted
+
+
+func _init(api: Object) -> void:
+	adapter = _load_part(api, "game_adapter.gd").new(api)
+	lifecycle = _load_part(api, "lifecycle.gd").new()
+	api.on(EVENT_MATCH_ENDED, _on_match_ended)
+
+
+## Reverts every change of the owning mod. Call from [code]_mod_unload[/code].
+func shutdown() -> void:
+	lifecycle.revert_all()
+
+
+func _on_match_ended(_payload: Variant) -> void:
+	lifecycle.revert(lifecycle.Scope.MATCH)
+
+
+static func _load_part(api: Object, file: String) -> GDScript:
+	return api.load_script(LIBRARY_DIR + file)
