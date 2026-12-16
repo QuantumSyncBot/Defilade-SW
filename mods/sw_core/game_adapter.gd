@@ -15,6 +15,7 @@ const PROP_PLAYER_TEAM := &"player_team"
 const PROP_SOLDIERS := &"soldiers"
 const PROP_SQUADS := &"squads"
 const PROP_VEHICLES := &"vehicles"
+const PROP_RTS_COMMANDER := &"rts_commander"
 
 var _api: Object
 var _reported: Dictionary = {}
@@ -58,6 +59,11 @@ func camera() -> Camera3D:
 	return _node(PROP_CAMERA) as Camera3D
 
 
+## AI commander of both teams (rts_commander.gd).
+func rts_commander() -> Node:
+	return _node(PROP_RTS_COMMANDER)
+
+
 func player_team() -> int:
 	return int(_get_game_prop(PROP_PLAYER_TEAM, 0))
 
@@ -72,6 +78,16 @@ func squads() -> Array:
 
 func vehicles() -> Array:
 	return _array(PROP_VEHICLES)
+
+
+## Reads [param property] from a game object, logging once if it is missing.
+func read_checked(target: Object, property: StringName, fallback: Variant = null) -> Variant:
+	if target == null or not is_instance_valid(target):
+		return fallback
+	if not property in target:
+		_report_once("missing property %s on %s" % [property, _describe(target)])
+		return fallback
+	return target.get(property)
 
 
 ## Calls a game method after checking that it exists and takes [param args].
@@ -117,10 +133,7 @@ func _get_game_prop(prop: StringName, fallback: Variant) -> Variant:
 	var g: Node = game()
 	if g == null:
 		return fallback
-	if not prop in g:
-		_report_once("missing game property %s" % prop)
-		return fallback
-	return g.get(prop)
+	return read_checked(g, prop, fallback)
 
 
 func _report_once(message: String) -> void:

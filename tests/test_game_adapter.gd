@@ -48,3 +48,13 @@ func test_call_checked_respects_default_arguments() -> void:
 	assert_eq(adapter.call_checked(game, &"nope"), null, "missing method")
 	assert_eq(api.warnings.size(), 2, "both mismatches reported")
 	game.free()
+
+
+func test_read_checked_reports_missing_property() -> void:
+	var api: RefCounted = FakeApi.new()
+	var game: Node = FakeGame.new()
+	var adapter: RefCounted = _adapter(api)
+	assert_eq(adapter.read_checked(game, &"player_team"), 1, "existing property")
+	assert_eq(adapter.read_checked(game, &"nope", -1), -1, "fallback")
+	assert_eq(api.warnings.size(), 1, "missing property reported")
+	game.free()
