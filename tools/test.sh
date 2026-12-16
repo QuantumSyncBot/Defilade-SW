@@ -11,7 +11,7 @@ GODOT="${GODOT:-$(command -v godot || true)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/sw-tests.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/mods"
-cp -R mods/sw_core "$WORK/mods/"
+cp -R mods/sw_core mods/sw_devtools "$WORK/mods/"
 cp -R tests "$WORK/"
 cp "$GODOT" "$WORK/Godot"
 touch "$WORK/_sc_"

@@ -1,0 +1,10 @@
+{
+	"id": "sw_devtools",
+	"name": "SW Devtools",
+	"version": "0.1.0",
+	"author": "QuantumSyncBot",
+	"description": "Developer probes for the Star Wars mods. Logs only; not part of a player release.",
+	"priority": 900,
+	"depends": ["sw_core"],
+	"entry": "main.gd"
+}
