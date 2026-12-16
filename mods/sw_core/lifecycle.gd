@@ -5,7 +5,7 @@ extends RefCounted
 ## the map changes, MOD changes only when the mod unloads. Reverting runs in
 ## reverse order, skips objects that no longer exist and is safe to repeat.
 ## A property is remembered with its value from the first change only, so
-## repeated edits still restore the game's original state.
+## repeated edits still restore the game's original state, even across scopes.
 
 enum Scope { MATCH, MOD }
 

@@ -31,7 +31,8 @@ Star-Wars-Mod (Imperium = BLUFOR) für **Defilade Early Access** (Steam 5246700,
 - **Signale und Events statt Polling**, wo das Spiel oder DefiladeSE sie anbietet. Wo Polling nötig ist, gedrosselt und an einer Stelle.
 - **Fehler sichtbar machen:** Bei unerwartetem Spielzustand `api.log_warn` mit Kontext statt stiller Rückgabe.
 - **Keine toten Pfade:** auskommentierten Code, alte Varianten und Debug-Ausgaben nicht einchecken. Was nicht mehr gebraucht wird, löscht man, Git merkt es sich.
-- **Vor dem Commit:** Headless-Syntaxtest bestanden, Selbstreview des Diffs (ist es die einfachste saubere Lösung, gibt es das schon im Katalog?).
+- **Vor dem Commit:** `tools/lint.sh` (gdformat und gdlint, läuft auch in GitHub Actions) und `tools/test.sh` (headless Tests) grün, dann Selbstreview des Diffs: Ist es die einfachste saubere Lösung, gibt es das schon im Katalog?
+- **Neuer Code bekommt Tests**, wo er ohne Spiel prüfbar ist (`tests/test_*.gd`, Fakes in `tests/fakes/`).
 
 ## Git und Commits
 - **Conventional Commits auf Englisch:** `type(scope): summary` im Imperativ, höchstens 72 Zeichen, kein Punkt am Ende.
@@ -63,5 +64,6 @@ Star-Wars-Mod (Imperium = BLUFOR) für **Defilade Early Access** (Steam 5246700,
 - **Kein Mod-Reload mitten im Match.** Für jeden Test das Spiel mit Cmd+Q beenden und neu starten. Im Log prüfen, welche Version geladen ist.
 - **Logs:** `app_userdata/Defilade/logs/godot.log` und `mods/DefiladeSE/defiladese_runtime.log`.
 - **Probes erst nach dem Aufstellen der Truppen messen.** 5 s nach Matchbeginn sind die Einheitenlisten noch leer.
-- **Headless-Syntaxtest:** Godot-Binary und eine Datei `_sc_` in einen Testordner legen, dann `HOME="$PWD" ./Godot --headless --log-file "$PWD/test.log" --quit-after 4` ausführen, ohne `--path`.
+- **Headless-Tests:** `tools/test.sh` baut ein Wegwerf-Projekt mit `sw_core`, `sw_devtools` und `tests/` und führt alle Tests aus. Godot-Pfad über `GODOT=…`, Standard ist das Binary aus der Demo-Zeit.
+- **Inhalts-Mods nutzen `sw_core` so:** `_core = api.load_script("../sw_core/core.gd").new(api)` in `_mod_init`, `_core.shutdown()` in `_mod_unload`, `"depends": ["sw_core"]` in `mod.json`. Kein `preload` und kein `class_name`, weil DefiladeSE Skripte aus dem Quelltext kompiliert.
 - Die Optik beurteilt Jose im Spiel. Screenshots genau vergleichen und nichts schönreden.

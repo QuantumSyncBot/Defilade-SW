@@ -6,8 +6,10 @@ Vor jedem Neubau hier nachsehen. Jeder Eintrag nennt Ort, Herkunft (Demo-Datei) 
 | Werkzeug | Ort | Herkunft in der Demo | Status |
 | --- | --- | --- | --- |
 | Platzieren (Geist, Klick, Esc, Bodenpunkt) | `sw_core/placement.gd` | `stormtrooper_helmet/dev/rohbau_spawn.gd` (beste Fassung; club/tower_spawn, building_editor, fob_meshy sind Varianten) | offen |
-| Rückbau-Register | `sw_core/lifecycle.gd` | in jedem Feature einzeln (`clear`/`restore`) | offen |
-| Prüf-Mod Early Access | `sw_devtools/probes/` | – (`ea_probe` in app_userdata) | läuft |
+| Spiel-Adapter | `sw_core/game_adapter.gd` | direkte `get("…")`/`call("…")` an rund 80 Stellen | fertig |
+| Rückbau-Register | `sw_core/lifecycle.gd` | in jedem Feature einzeln (`clear`/`restore`) | fertig |
+| Fassade pro Mod | `sw_core/core.gd` | – | fertig |
+| Live-Prüfung Adapter und Rückbau | `sw_devtools/probes/adapter_probe.gd` | `ea_probe` (nicht im Repo) | fertig, Live-Test offen |
 | API-Dump | DefiladeSE F9 / `api.dump_game_api()` | – | läuft |
 | Welt-Analyse, Exporte | `sw_devtools/` | `asset_exporter` | offen |
 | Kampf-, Trupp-, Fahrzeugprobes | `sw_devtools/` | `fight_recorder`, `squad_probe`, `vehicle_probe`, `defilade_logger` | offen |
