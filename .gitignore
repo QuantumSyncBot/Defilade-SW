@@ -26,3 +26,5 @@ dist/
 
 # Demo-Archiv: nur lokal, nicht im öffentlichen Repo
 archive/
+tools/.venv/
+tools/local.env
