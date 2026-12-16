@@ -1,0 +1,28 @@
+.DS_Store
+work/
+*.bak*
+*.blend1
+**/export/
+**/dumps/
+**/debug/
+dist/
+
+# Assets (nicht im öffentlichen Repo)
+*.glb
+*.gltf
+*.fbx
+*.blend
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.scn
+*.res
+*.pck
+*.ogg
+*.wav
+*.mp3
+!docs/**/*.svg
+
+# Demo-Archiv: nur lokal, nicht im öffentlichen Repo
+archive/
