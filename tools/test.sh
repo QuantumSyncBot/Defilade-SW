@@ -9,9 +9,9 @@ GODOT="${GODOT:-$(command -v godot || true)}"
 [ -x "$GODOT" ] || { echo "Godot binary not found, set GODOT=..."; exit 2; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/sw-tests.XXXXXX")"
-trap 'rm -rf "$WORK"' EXIT
+[ -n "${KEEP:-}" ] || trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/mods"
-cp -R mods/sw_core mods/sw_devtools "$WORK/mods/"
+cp -R mods/sw_core mods/sw_devtools mods/sw_world "$WORK/mods/"
 cp -R tests "$WORK/"
 cp "$GODOT" "$WORK/Godot"
 touch "$WORK/_sc_"
@@ -32,9 +32,9 @@ SCN
 
 cd "$WORK"
 set +e
-HOME="$WORK" ./Godot --headless --log-file "$WORK/test.log" --quit-after 600 >/dev/null 2>&1
+HOME="$WORK" ./Godot --headless --log-file "$WORK/test.log" --quit-after 600 >"$WORK/stdout.log" 2>&1
 code=$?
 set -e
-grep -E "^(FAIL|RESULT)|SCRIPT ERROR|Parse Error|ERROR:" "$WORK/test.log" || true
-grep -q "^RESULT" "$WORK/test.log" || { echo "runner did not finish"; exit 1; }
+grep -E "^(FAIL|RESULT)|SCRIPT ERROR|Parse Error|ERROR:" "$WORK/stdout.log" || true
+grep -q "^RESULT" "$WORK/stdout.log" || { echo "runner did not finish, last: $(grep "^RUN" "$WORK/stdout.log" | tail -1)"; tail -5 "$WORK/stdout.log"; exit 1; }
 exit $code

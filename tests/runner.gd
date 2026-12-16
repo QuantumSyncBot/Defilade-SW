@@ -14,6 +14,7 @@ func _ready() -> void:
 		for method: Dictionary in script.get_script_method_list():
 			if not String(method.name).begins_with("test_"):
 				continue
+			print("RUN %s.%s" % [file, method.name])
 			var case: RefCounted = script.new()
 			case.call(method.name)
 			if case.failures.is_empty():
