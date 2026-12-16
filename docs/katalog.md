@@ -15,6 +15,12 @@ Vor jedem Neubau hier nachsehen. Jeder Eintrag nennt Ort, Herkunft (Demo-Datei) 
 | Kampf-, Trupp-, Fahrzeugprobes | `sw_devtools/` | `fight_recorder`, `squad_probe`, `vehicle_probe`, `defilade_logger` | offen |
 | Test Range, Kartenwahl | `sw_devtools/` | `test_range`, `map_picker` | offen |
 
+## Features
+
+| Feature | Ort | Herkunft in der Demo | Status |
+| --- | --- | --- | --- |
+| Hoth-Licht (Umgebung, Nebel, Sonne, Fülllicht) | `sw_world/features/hoth_light/` mit `profile.json` | `welt_theme/main.gd` `mood()` | fertig, Live-Test offen |
+
 ## Wiederverwendbarer Demo-Code (in `archive/demo/mods/`)
 Vor einem Neubau zuerst hier nachsehen und das Beste herauslösen.
 
