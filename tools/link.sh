@@ -7,6 +7,8 @@ GAME_MODS="$HOME/Library/Application Support/Godot/app_userdata/Defilade/mods"
 FW="$HOME/Library/Application Support/Steam/steamapps/common/Defilade/Defilade.app/Contents/Frameworks"
 if [ -f "$FW/libsentry_orig.macos.release.dylib" ]; then echo "DefiladeSE-dylib: eingesetzt"
 else echo "DefiladeSE-dylib: FEHLT (Steam-Update?) – siehe docs/handbuch/mac-integration.md"; fi
+ACF="$HOME/Library/Application Support/Steam/steamapps/appmanifest_5246700.acf"
+[ -f "$ACF" ] && echo "Steam-Build: $(awk -F'"' '/"buildid"/{print $4}' "$ACF")"
 [ "${1:-}" = "--check" ] && exit 0
 mkdir -p "$GAME_MODS"
 for mod in "$REPO"/mods/*/; do
