@@ -7,3 +7,7 @@ An unofficial, non-commercial Star Wars fan mod for [Defilade](https://store.ste
 **Status:** porting from the Defilade demo to Early Access. Not yet playable.
 
 Project docs are in German: start with `AGENTS.md` (rules and structure), then `docs/handbuch/mac-integration.md` (setup on macOS).
+
+## License
+
+Code: [MIT](LICENSE) © 2026 QuantumSyncBot. Documentation: [CC BY 4.0](docs/LICENSE.md). Third-party assets keep their own licences (see `docs/katalog.md`) and are not included.
