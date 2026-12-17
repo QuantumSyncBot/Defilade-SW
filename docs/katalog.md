@@ -8,8 +8,9 @@ Vor jedem Neubau hier nachsehen. Jeder Eintrag nennt Ort, Herkunft (Demo-Datei) 
 | Platzieren (Geist, Klick, Esc, Bodenpunkt) | `sw_core/placement.gd` | `stormtrooper_helmet/dev/rohbau_spawn.gd` (beste Fassung; club/tower_spawn, building_editor, fob_meshy sind Varianten) | offen |
 | Spiel-Adapter | `sw_core/game_adapter.gd` | direkte `get("…")`/`call("…")` an rund 80 Stellen | fertig |
 | Einheiten-Zugriff (Team, Infanterieklasse, Skelett, Modell) | `sw_core/unit_access.gd` | `stormtrooper_helmet/main.gd` `attach_to()` | fertig, Live-Test offen |
-| Rückbau-Register | `sw_core/lifecycle.gd` | in jedem Feature einzeln (`clear`/`restore`) | fertig |
-| Fassade pro Mod | `sw_core/core.gd` | – | fertig |
+| Rückbau-Register (räumt tote Objekte alle 10 s weg) | `sw_core/lifecycle.gd` | in jedem Feature einzeln (`clear`/`restore`) | fertig |
+| Fassade pro Mod: Features laden, F9-Schalter, gedrosselter Tick | `sw_core/core.gd` | in jedem Feature einzeln (`register_setting`, Tick-Zähler) | fertig |
+| Neue Objekte bis „fertig aufgesetzt“ verfolgen | `sw_core/spawn_watch.gd` | `stormtrooper_helmet/main.gd` `observe()`/`_process()` | fertig, Live-Test offen |
 | Live-Prüfung Adapter und Rückbau | `sw_devtools/probes/adapter_probe.gd` | `ea_probe` (nicht im Repo) | fertig, live geprüft; loggt auch Soldaten- und Fahrzeugfelder |
 | API-Dump | DefiladeSE F9 / `api.dump_game_api()` | – | läuft |
 | Welt-Analyse, Exporte | `sw_devtools/` | `asset_exporter` | offen |
