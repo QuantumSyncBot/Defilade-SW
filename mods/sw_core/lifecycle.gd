@@ -6,6 +6,8 @@ extends RefCounted
 ## reverse order, skips objects that no longer exist and is safe to repeat.
 ## A property is remembered with its value from the first change only, so
 ## repeated edits still restore the game's original state, even across scopes.
+## [method prune] drops entries of objects the game has freed in the meantime,
+## so a long match with many short-lived units does not pile up undo entries.
 
 enum Scope { MATCH, MOD }
 
@@ -21,7 +23,8 @@ func set_property(
 	var key: String = "%d:%s" % [target.get_instance_id(), property]
 	if not _recorded.has(key):
 		_recorded[key] = true
-		_push(scope, _restore_property.bind(target, property, target.get(property), key))
+		var undo: Callable = _restore_property.bind(target, property, target.get(property), key)
+		_push(scope, undo, target, key)
 	target.set(property, value)
 
 
@@ -44,7 +47,9 @@ func set_surface_material(
 	if not _recorded.has(key):
 		_recorded[key] = true
 		var original: Material = mesh_instance.get_surface_override_material(surface)
-		_push(scope, _restore_surface.bind(mesh_instance, surface, original, key))
+		_push(
+			scope, _restore_surface.bind(mesh_instance, surface, original, key), mesh_instance, key
+		)
 	mesh_instance.set_surface_override_material(surface, material)
 
 
@@ -57,14 +62,14 @@ func set_instance_transform(
 	if not _recorded.has(key):
 		_recorded[key] = true
 		var original: Transform3D = multimesh.get_instance_transform(index)
-		_push(scope, _restore_instance.bind(multimesh, index, original, key))
+		_push(scope, _restore_instance.bind(multimesh, index, original, key), multimesh, key)
 	multimesh.set_instance_transform(index, xform)
 
 
 ## Adds [param child] to [param parent] and frees it again on revert.
 func add_node(parent: Node, child: Node, scope: Scope = Scope.MATCH) -> Node:
 	parent.add_child(child)
-	_push(scope, _free_node.bind(child))
+	_push(scope, _free_node.bind(child), child)
 	return child
 
 
@@ -88,12 +93,26 @@ func revert_all() -> void:
 	revert(Scope.MOD)
 
 
+## Drops entries whose object no longer exists; there is nothing left to undo.
+func prune() -> void:
+	for i: int in range(_entries.size() - 1, -1, -1):
+		var entry: Dictionary = _entries[i]
+		if entry.has("target") and not is_instance_valid(entry.target):
+			_entries.remove_at(i)
+			_recorded.erase(entry.key)
+
+
 func pending_count() -> int:
 	return _entries.size()
 
 
-func _push(scope: Scope, undo: Callable) -> void:
-	_entries.append({"scope": scope, "undo": undo})
+## [param target] marks entries that [method prune] may drop once it is freed.
+func _push(scope: Scope, undo: Callable, target: Object = null, key: String = "") -> void:
+	var entry: Dictionary = {"scope": scope, "undo": undo}
+	if target != null:
+		entry.target = target
+		entry.key = key
+	_entries.append(entry)
 
 
 func _restore_property(target: Object, property: StringName, value: Variant, key: String) -> void:
