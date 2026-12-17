@@ -40,5 +40,7 @@ HOME="$WORK" ./Godot --headless --log-file "$WORK/test.log" --quit-after 600 >"$
 code=$?
 set -e
 grep -E "^(FAIL|RESULT)|SCRIPT ERROR|Parse Error|ERROR:" "$WORK/stdout.log" || true
+# Godot aborts only the failing test function on a runtime error, so the runner would count it as passed.
+grep -q "SCRIPT ERROR" "$WORK/stdout.log" && { echo "runtime error in a test, see above"; exit 1; }
 grep -q "^RESULT" "$WORK/stdout.log" || { echo "runner did not finish, last: $(grep "^RUN" "$WORK/stdout.log" | tail -1)"; tail -5 "$WORK/stdout.log"; exit 1; }
 exit $code
