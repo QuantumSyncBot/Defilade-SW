@@ -7,9 +7,10 @@ Vor jedem Neubau hier nachsehen. Jeder Eintrag nennt Ort, Herkunft (Demo-Datei) 
 | --- | --- | --- | --- |
 | Platzieren (Geist, Klick, Esc, Bodenpunkt) | `sw_core/placement.gd` | `stormtrooper_helmet/dev/rohbau_spawn.gd` (beste Fassung; club/tower_spawn, building_editor, fob_meshy sind Varianten) | offen |
 | Spiel-Adapter | `sw_core/game_adapter.gd` | direkte `get("…")`/`call("…")` an rund 80 Stellen | fertig |
+| Einheiten-Zugriff (Team, Infanterieklasse, Skelett, Modell) | `sw_core/unit_access.gd` | `stormtrooper_helmet/main.gd` `attach_to()` | fertig, Live-Test offen |
 | Rückbau-Register | `sw_core/lifecycle.gd` | in jedem Feature einzeln (`clear`/`restore`) | fertig |
 | Fassade pro Mod | `sw_core/core.gd` | – | fertig |
-| Live-Prüfung Adapter und Rückbau | `sw_devtools/probes/adapter_probe.gd` | `ea_probe` (nicht im Repo) | fertig, Live-Test offen |
+| Live-Prüfung Adapter und Rückbau | `sw_devtools/probes/adapter_probe.gd` | `ea_probe` (nicht im Repo) | fertig, live geprüft; loggt auch Soldaten- und Fahrzeugfelder |
 | API-Dump | DefiladeSE F9 / `api.dump_game_api()` | – | läuft |
 | Welt-Analyse, Exporte | `sw_devtools/` | `asset_exporter` | offen |
 | Kampf-, Trupp-, Fahrzeugprobes | `sw_devtools/` | `fight_recorder`, `squad_probe`, `vehicle_probe`, `defilade_logger` | offen |
@@ -19,7 +20,8 @@ Vor jedem Neubau hier nachsehen. Jeder Eintrag nennt Ort, Herkunft (Demo-Datei) 
 
 | Feature | Ort | Herkunft in der Demo | Status |
 | --- | --- | --- | --- |
-| Hoth-Licht (Umgebung, Nebel, Sonne, Fülllicht) | `sw_world/features/hoth_light/` mit `profile.json` | `welt_theme/main.gd` `mood()` | fertig, Live-Test offen |
+| Hoth-Licht (Umgebung, Nebel, Sonne, Fülllicht) | `sw_world/features/hoth_light/` mit `profile.json` | `welt_theme/main.gd` `mood()` | fertig, live geprüft |
+| Trooper-Erkennung (BLUFOR-Soldaten, sobald fertig aufgesetzt) | `sw_units/features/troopers/` | `stormtrooper_helmet/main.gd` `observe()`, `attach_to()` | fertig, Live-Test offen; Optik folgt |
 
 ## Wiederverwendbarer Demo-Code (in `archive/demo/mods/`)
 Vor einem Neubau zuerst hier nachsehen und das Beste herauslösen.
