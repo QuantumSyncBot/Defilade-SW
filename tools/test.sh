@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the headless test suite in a throwaway Godot project.
 # Usage: GODOT=/path/to/Godot tools/test.sh
+# Optional: EXTRA_MODS / EXTRA_TESTS, space-separated absolute paths.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Untracked tools/local.env may set GODOT=/path/to/Godot for this machine.
@@ -13,6 +14,9 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/sw-tests.XXXXXX")"
 mkdir -p "$WORK/mods"
 cp -R mods/sw_core mods/sw_devtools mods/sw_world "$WORK/mods/"
 cp -R tests "$WORK/"
+# Other repos (e.g. the private research repo) add their mods and tests here.
+for d in ${EXTRA_MODS:-}; do cp -R "$d" "$WORK/mods/"; done
+for d in ${EXTRA_TESTS:-}; do cp -R "$d"/. "$WORK/tests/"; done
 cp "$GODOT" "$WORK/Godot"
 touch "$WORK/_sc_"
 mkdir -p "$WORK/.godot"
