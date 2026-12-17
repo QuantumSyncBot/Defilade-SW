@@ -1,4 +1,4 @@
-name: lint
+name: ci
 
 on:
   push:
@@ -22,3 +22,18 @@ jobs:
         run: |
           files=$(find mods tests -name '*.gd' 2>/dev/null || true)
           if [ -n "$files" ]; then gdlint $files; fi
+
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      # Same engine version as the game; the official build stands in for the game's own.
+      GODOT_VERSION: 4.7.1-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Headless tests
+        run: tools/test.sh
