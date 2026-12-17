@@ -1,0 +1,10 @@
+{
+	"id": "sw_units",
+	"name": "SW Units",
+	"version": "0.1.0",
+	"author": "QuantumSyncBot",
+	"description": "Imperial look for BLUFOR units. Currently detects troopers; optics follow.",
+	"priority": 500,
+	"depends": ["sw_core"],
+	"entry": "main.gd"
+}
