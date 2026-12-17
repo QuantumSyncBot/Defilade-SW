@@ -64,6 +64,20 @@ func rts_commander() -> Node:
 	return _node(PROP_RTS_COMMANDER)
 
 
+## Environment of the game's WorldEnvironment node, or null.
+func world_environment() -> Environment:
+	var holders: Array[Node] = _scene_children("WorldEnvironment")
+	return (holders[0] as WorldEnvironment).environment if not holders.is_empty() else null
+
+
+## The game's directional lights (sun and fill light), in scene order.
+func directional_lights() -> Array[DirectionalLight3D]:
+	var lights: Array[DirectionalLight3D] = []
+	for node: Node in _scene_children("DirectionalLight3D"):
+		lights.append(node as DirectionalLight3D)
+	return lights
+
+
 func player_team() -> int:
 	return int(_get_game_prop(PROP_PLAYER_TEAM, 0))
 
@@ -122,6 +136,12 @@ func _node(prop: StringName) -> Node:
 	if value is Node and is_instance_valid(value):
 		return value
 	return null
+
+
+## Lighting nodes sit directly under the game node, both in the demo and in EA.
+func _scene_children(type: String) -> Array[Node]:
+	var g: Node = game()
+	return g.find_children("*", type, false, false) if g else ([] as Array[Node])
 
 
 func _array(prop: StringName) -> Array:

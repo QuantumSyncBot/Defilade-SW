@@ -20,22 +20,37 @@ const LIBRARY_DIR := "../sw_core/"
 const EVENT_MATCH_ENDED := "match_ended"
 
 var adapter: RefCounted
+## Default lifecycle of the owning mod.
 var lifecycle: RefCounted
+
+var _lifecycle_script: GDScript
+var _lifecycles: Array[RefCounted] = []
 
 
 func _init(api: Object) -> void:
 	adapter = _load_part(api, "game_adapter.gd").new(api)
-	lifecycle = _load_part(api, "lifecycle.gd").new()
+	_lifecycle_script = _load_part(api, "lifecycle.gd")
+	lifecycle = create_lifecycle()
 	api.on(EVENT_MATCH_ENDED, _on_match_ended)
+
+
+## Returns a separate lifecycle for one feature, so the feature can be switched
+## off on its own. It is still reverted on match end and on shutdown.
+func create_lifecycle() -> RefCounted:
+	var created: RefCounted = _lifecycle_script.new()
+	_lifecycles.append(created)
+	return created
 
 
 ## Reverts every change of the owning mod. Call from [code]_mod_unload[/code].
 func shutdown() -> void:
-	lifecycle.revert_all()
+	for each: RefCounted in _lifecycles:
+		each.revert_all()
 
 
 func _on_match_ended(_payload: Variant) -> void:
-	lifecycle.revert(lifecycle.Scope.MATCH)
+	for each: RefCounted in _lifecycles:
+		each.revert(each.Scope.MATCH)
 
 
 static func _load_part(api: Object, file: String) -> GDScript:

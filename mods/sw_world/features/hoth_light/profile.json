@@ -1,0 +1,30 @@
+{
+	"environment": {
+		"set": {
+			"adjustment_enabled": true,
+			"adjustment_saturation": 0.77,
+			"adjustment_contrast": 1.075,
+			"ambient_light_color": [0.64, 0.74, 0.89],
+			"fog_enabled": true,
+			"fog_light_color": [0.65, 0.72, 0.83],
+			"fog_density": 0.00084,
+			"fog_sky_affect": 0.0
+		},
+		"at_least": {
+			"ambient_light_energy": 0.29
+		}
+	},
+	"sun": {
+		"set": {
+			"light_color": [0.89, 0.94, 1.0]
+		},
+		"at_most": {
+			"light_energy": 2.12
+		}
+	},
+	"fill": {
+		"set": {
+			"light_color": [0.53, 0.65, 0.87]
+		}
+	}
+}

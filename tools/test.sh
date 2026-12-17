@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the headless test suite in a throwaway Godot project.
 # Usage: GODOT=/path/to/Godot tools/test.sh
+# Optional: EXTRA_MODS / EXTRA_TESTS, space-separated absolute paths.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Untracked tools/local.env may set GODOT=/path/to/Godot for this machine.
@@ -9,10 +10,13 @@ GODOT="${GODOT:-$(command -v godot || true)}"
 [ -x "$GODOT" ] || { echo "Godot binary not found, set GODOT=..."; exit 2; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/sw-tests.XXXXXX")"
-trap 'rm -rf "$WORK"' EXIT
+[ -n "${KEEP:-}" ] || trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/mods"
-cp -R mods/sw_core mods/sw_devtools "$WORK/mods/"
+cp -R mods/sw_core mods/sw_devtools mods/sw_world "$WORK/mods/"
 cp -R tests "$WORK/"
+# Other repos (e.g. the private research repo) add their mods and tests here.
+for d in ${EXTRA_MODS:-}; do cp -R "$d" "$WORK/mods/"; done
+for d in ${EXTRA_TESTS:-}; do cp -R "$d"/. "$WORK/tests/"; done
 cp "$GODOT" "$WORK/Godot"
 touch "$WORK/_sc_"
 mkdir -p "$WORK/.godot"
@@ -32,9 +36,9 @@ SCN
 
 cd "$WORK"
 set +e
-HOME="$WORK" ./Godot --headless --log-file "$WORK/test.log" --quit-after 600 >/dev/null 2>&1
+HOME="$WORK" ./Godot --headless --log-file "$WORK/test.log" --quit-after 600 >"$WORK/stdout.log" 2>&1
 code=$?
 set -e
-grep -E "^(FAIL|RESULT)|SCRIPT ERROR|Parse Error|ERROR:" "$WORK/test.log" || true
-grep -q "^RESULT" "$WORK/test.log" || { echo "runner did not finish"; exit 1; }
+grep -E "^(FAIL|RESULT)|SCRIPT ERROR|Parse Error|ERROR:" "$WORK/stdout.log" || true
+grep -q "^RESULT" "$WORK/stdout.log" || { echo "runner did not finish, last: $(grep "^RUN" "$WORK/stdout.log" | tail -1)"; tail -5 "$WORK/stdout.log"; exit 1; }
 exit $code

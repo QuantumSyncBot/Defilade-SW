@@ -1,0 +1,10 @@
+{
+	"id": "sw_world",
+	"name": "SW World",
+	"version": "0.1.0",
+	"author": "QuantumSyncBot",
+	"description": "Hoth world theme: winter lighting. More world features follow.",
+	"priority": 500,
+	"depends": ["sw_core"],
+	"entry": "main.gd"
+}
