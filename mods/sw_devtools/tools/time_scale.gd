@@ -16,14 +16,14 @@ var _step: int = 0
 var _key_was_down: bool = false
 
 
-func _init(api: Object, core: RefCounted, _timer_host: Node) -> void:
+func _init(api: Object, core: RefCounted) -> void:
 	_api = api
 	_core = core
-	api.on("tick", _on_tick)
+	core.every(0.0, _poll_key)
 	api.on("match_ended", _on_match_ended)
 
 
-func _on_tick(_delta: Variant) -> void:
+func _poll_key(_elapsed: float) -> void:
 	var key_down: bool = Input.is_physical_key_pressed(KEY)
 	if key_down and not _key_was_down and _core.adapter.in_match():
 		cycle()

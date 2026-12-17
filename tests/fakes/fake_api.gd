@@ -54,6 +54,8 @@ func resolve_path(path: String) -> String:
 
 
 func load_script(path: String) -> GDScript:
+	if not FileAccess.file_exists(resolve_path(path)):
+		return null  # DefiladeSE logs an error and returns null as well
 	var script := GDScript.new()
 	script.source_code = FileAccess.get_file_as_string(resolve_path(path))
 	return script if script.reload(false) == OK else null

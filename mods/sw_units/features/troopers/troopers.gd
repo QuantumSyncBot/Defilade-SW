@@ -3,18 +3,21 @@ extends RefCounted
 ## one line per new infantry class, which verifies detection in Early Access
 ## before any optics are built on top of it.
 
-const DETECTOR_PATH := "features/troopers/trooper_detector.gd"
 const TAG := "[troopers] "
 
 var _api: Object
-var _detector: RefCounted
+var _units: RefCounted
+var _watch: RefCounted
 ## Infantry class id -> number of soldiers detected this match.
 var _counts: Dictionary = {}
 
 
 func _init(api: Object, core: RefCounted) -> void:
 	_api = api
-	_detector = api.load_script(DETECTOR_PATH).new(api, core.adapter, core.units, _on_detected)
+	_units = core.units
+	_watch = core.watch_spawns(
+		_units.is_soldier, _is_set_up, _on_soldier_ready, core.adapter.soldiers
+	)
 	api.on("match_ended", _on_match_ended)
 
 
@@ -22,7 +25,19 @@ func detected_counts() -> Dictionary:
 	return _counts
 
 
-func _on_detected(_soldier: Object, kind: int) -> void:
+## Soldiers get their class, skeleton and model a moment after spawning.
+func _is_set_up(soldier: Object) -> bool:
+	return (
+		_units.soldier_kind(soldier) != _units.NO_KIND
+		and _units.soldier_skeleton(soldier) != null
+		and _units.soldier_model(soldier) != null
+	)
+
+
+func _on_soldier_ready(soldier: Object) -> void:
+	if not _units.is_blufor(soldier):
+		return
+	var kind: int = _units.soldier_kind(soldier)
 	if not _counts.has(kind):
 		_api.log_info(TAG + "first trooper of class %d" % kind)
 	_counts[kind] = _counts.get(kind, 0) + 1

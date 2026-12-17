@@ -11,7 +11,7 @@ Star-Wars-Mod (Imperium = BLUFOR) für **Defilade Early Access** (Steam 5246700,
 ## Struktur
 | Ordner | Inhalt |
 | --- | --- |
-| `mods/sw_core/` | Bibliothek: `game_adapter`, `lifecycle` (Rückbau-Register), `detect`, `placement`, `ui`, `mesh_utils` |
+| `mods/sw_core/` | Bibliothek: `core` (Fassade), `game_adapter`, `unit_access`, `lifecycle` (Rückbau-Register), `spawn_watch`; geplant `placement`, `ui`, `mesh_utils` |
 | `mods/sw_units/`, `sw_buildings/`, `sw_world/` | Spielinhalte, **je Feature ein Unterordner** mit Skript, Modellen und kurzer `README.md` |
 | `mods/sw_devtools/` | Probes, Spawns, Messungen, Exporte, Test Range. Geht nie ins Spieler-ZIP. |
 | `assets/` | Blender-Quellen und Bake-/Export-Skripte |
@@ -26,7 +26,7 @@ Star-Wars-Mod (Imperium = BLUFOR) für **Defilade Early Access** (Steam 5246700,
 ## Code-Qualität (öffentliches Repo)
 - **Statische Typen überall** (`var x: int`, `func f(a: Node) -> void`). Bei Godot-Parse-Fehlern wegen nicht ableitbarer Typen explizit typisieren.
 - **GDScript-Styleguide:** `snake_case` für Funktionen und Variablen, `PascalCase` für Klassen, `CONSTANT_CASE`. Private Helfer mit `_`. Englische Bezeichner und Kommentare, kurz und nur dort, wo das Warum nicht offensichtlich ist.
-- **Eine Verantwortung pro Datei und Klasse.** Komposition statt Vererbungsketten. Features bekommen ihre Abhängigkeiten über `setup(api, adapter, lifecycle)` und greifen nicht selbst global zu.
+- **Eine Verantwortung pro Datei und Klasse.** Komposition statt Vererbungsketten. Features bekommen ihre Abhängigkeiten über `_init(api, core)` und greifen nicht selbst global zu.
 - **Daten statt Code:** Maße, Profile und Zuordnungen stehen in Konstanten oder Profil-Ressourcen (JSON oder `Resource`), nicht als magische Zahlen im Ablauf. Ein neues Fahrzeug oder Gebäude bekommt ein neues Profil und keine Skriptkopie (siehe Blueprints).
 - **Signale und Events statt Polling**, wo das Spiel oder DefiladeSE sie anbietet. Wo Polling nötig ist, gedrosselt und an einer Stelle.
 - **Fehler sichtbar machen:** Bei unerwartetem Spielzustand `api.log_warn` mit Kontext statt stiller Rückgabe.
@@ -65,5 +65,6 @@ Star-Wars-Mod (Imperium = BLUFOR) für **Defilade Early Access** (Steam 5246700,
 - **Logs:** `app_userdata/Defilade/logs/godot.log` und `mods/DefiladeSE/defiladese_runtime.log`.
 - **Probes erst nach dem Aufstellen der Truppen messen.** 5 s nach Matchbeginn sind die Einheitenlisten noch leer.
 - **Headless-Tests:** `tools/test.sh` baut ein Wegwerf-Projekt mit allen `sw_*`-Mods und `tests/` und führt alle Tests aus. Godot-Pfad über `GODOT=…`, dauerhaft in der ignorierten `tools/local.env` (Zeile `GODOT="/pfad/zu/Godot"`), sonst `godot` aus dem PATH.
-- **Inhalts-Mods nutzen `sw_core` so:** `_core = api.load_script("../sw_core/core.gd").new(api)` in `_mod_init`, `_core.shutdown()` in `_mod_unload`, `"depends": ["sw_core"]` in `mod.json`. Kein `preload` und kein `class_name`, weil DefiladeSE Skripte aus dem Quelltext kompiliert.
+- **Inhalts-Mods nutzen `sw_core` so:** `main.gd` enthält nur `_core = api.load_script("../sw_core/core.gd").new(api, self)` und `_core.load_features(FEATURES)` in `_mod_init` sowie `_core.shutdown()` in `_mod_unload`; `"depends": ["sw_core"]` in `mod.json`. Kein `preload` und kein `class_name`, weil DefiladeSE Skripte aus dem Quelltext kompiliert.
+- **Ein Feature** ist ein Skript mit `_init(api, core)`. Verwaltung kommt aus dem Kern, nicht selbst bauen: `core.add_switch()` (F9-Schalter mit Rückbau), `core.every()` (gedrosselter Tick), `core.watch_spawns()` (neue Einheiten erst melden, wenn fertig aufgesetzt), `core.create_lifecycle()` (eigener Rückbau).
 - Die Optik beurteilt Jose im Spiel. Screenshots genau vergleichen und nichts schönreden.

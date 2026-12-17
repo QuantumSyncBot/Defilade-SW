@@ -75,3 +75,18 @@ func test_instance_transform_restored() -> void:
 	lifecycle.set_instance_transform(multimesh, 1, hidden)
 	lifecycle.revert(lifecycle.Scope.MATCH)
 	assert_eq(multimesh.get_instance_transform(1), Transform3D(), "transform restored")
+
+
+func test_prune_drops_freed_objects_only() -> void:
+	var lifecycle: RefCounted = LifecycleScript.new()
+	var kept := Node3D.new()
+	var dead := Node3D.new()
+	lifecycle.set_visible(kept, false)
+	lifecycle.set_visible(dead, false)
+	lifecycle.on_revert(func() -> void: pass)
+	dead.free()
+	lifecycle.prune()
+	assert_eq(lifecycle.pending_count(), 2, "freed entry dropped, others kept")
+	lifecycle.revert(lifecycle.Scope.MATCH)
+	assert_true(kept.visible, "kept object still restored")
+	kept.free()
