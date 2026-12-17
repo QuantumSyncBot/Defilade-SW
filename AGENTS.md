@@ -64,6 +64,6 @@ Star-Wars-Mod (Imperium = BLUFOR) für **Defilade Early Access** (Steam 5246700,
 - **Kein Mod-Reload mitten im Match.** Für jeden Test das Spiel mit Cmd+Q beenden und neu starten. Im Log prüfen, welche Version geladen ist.
 - **Logs:** `app_userdata/Defilade/logs/godot.log` und `mods/DefiladeSE/defiladese_runtime.log`.
 - **Probes erst nach dem Aufstellen der Truppen messen.** 5 s nach Matchbeginn sind die Einheitenlisten noch leer.
-- **Headless-Tests:** `tools/test.sh` baut ein Wegwerf-Projekt mit `sw_core`, `sw_devtools` und `tests/` und führt alle Tests aus. Godot-Pfad über `GODOT=…`, Standard ist das Binary aus der Demo-Zeit.
+- **Headless-Tests:** `tools/test.sh` baut ein Wegwerf-Projekt mit allen `sw_*`-Mods und `tests/` und führt alle Tests aus. Godot-Pfad über `GODOT=…`, dauerhaft in der ignorierten `tools/local.env` (Zeile `GODOT="/pfad/zu/Godot"`), sonst `godot` aus dem PATH.
 - **Inhalts-Mods nutzen `sw_core` so:** `_core = api.load_script("../sw_core/core.gd").new(api)` in `_mod_init`, `_core.shutdown()` in `_mod_unload`, `"depends": ["sw_core"]` in `mod.json`. Kein `preload` und kein `class_name`, weil DefiladeSE Skripte aus dem Quelltext kompiliert.
 - Die Optik beurteilt Jose im Spiel. Screenshots genau vergleichen und nichts schönreden.
