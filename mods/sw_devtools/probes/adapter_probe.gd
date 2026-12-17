@@ -15,6 +15,8 @@ const VEHICLE_FIELDS := ["team", "kind"]
 var _api: Object
 var _core: RefCounted
 var _marker: Node3D
+## Counts match starts, so a snapshot timer from an earlier match can tell it is stale.
+var _match_id: int = 0
 
 
 func _init(api: Object, core: RefCounted) -> void:
@@ -25,7 +27,11 @@ func _init(api: Object, core: RefCounted) -> void:
 
 
 func _on_match_started(_payload: Variant) -> void:
+	_match_id += 1
+	var match_id: int = _match_id
 	await _core.host.get_tree().create_timer(SNAPSHOT_DELAY_SEC).timeout
+	if match_id != _match_id:
+		return
 	var adapter: RefCounted = _core.adapter
 	if not adapter.in_match():
 		_api.log_warn(TAG + "match ended before snapshot")
