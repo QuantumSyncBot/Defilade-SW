@@ -14,20 +14,18 @@ const VEHICLE_FIELDS := ["team", "kind"]
 
 var _api: Object
 var _core: RefCounted
-var _timer_host: Node
 var _marker: Node3D
 
 
-func _init(api: Object, core: RefCounted, timer_host: Node) -> void:
+func _init(api: Object, core: RefCounted) -> void:
 	_api = api
 	_core = core
-	_timer_host = timer_host
 	api.on("match_started", _on_match_started)
 	api.on("match_ended", _on_match_ended)
 
 
 func _on_match_started(_payload: Variant) -> void:
-	await _timer_host.get_tree().create_timer(SNAPSHOT_DELAY_SEC).timeout
+	await _core.host.get_tree().create_timer(SNAPSHOT_DELAY_SEC).timeout
 	var adapter: RefCounted = _core.adapter
 	if not adapter.in_match():
 		_api.log_warn(TAG + "match ended before snapshot")

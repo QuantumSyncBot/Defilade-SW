@@ -21,23 +21,21 @@ const MIN_LIGHT_ENERGY := 0.05
 ## Brightest light gets the "sun" rules, the next one the "fill" rules.
 const LIGHT_ROLES := ["sun", "fill"]
 
-var _api: Object
+var _core: RefCounted
 var _adapter: RefCounted
 var _lifecycle: RefCounted
 var _profile: Dictionary
-var _elapsed: float = 0.0
 
 
 func _init(api: Object, core: RefCounted) -> void:
-	_api = api
+	_core = core
 	_adapter = core.adapter
 	_lifecycle = core.create_lifecycle()
 	_profile = api.load_json(PROFILE_PATH, {})
 	if _profile.is_empty():
 		api.log_warn("[hoth_light] profile missing or invalid: " + PROFILE_PATH)
-	api.register_setting(SETTING, SETTING_SPEC)
-	api.on("tick", _on_tick)
-	api.on("setting_changed", _on_setting_changed)
+	core.add_switch(SETTING, SETTING_SPEC, _lifecycle, apply)
+	core.every(REAPPLY_INTERVAL_SEC, _reapply)
 
 
 func apply() -> void:
@@ -49,27 +47,9 @@ func apply() -> void:
 		_apply_rules(lights[i], _profile.get(LIGHT_ROLES[i], {}))
 
 
-func _on_tick(delta: float) -> void:
-	_elapsed += delta
-	if _elapsed < REAPPLY_INTERVAL_SEC:
-		return
-	_elapsed = 0.0
-	if _is_enabled() and _adapter.in_match():
+func _reapply(_elapsed: float) -> void:
+	if _core.is_on(SETTING) and _adapter.in_match():
 		apply()
-
-
-func _on_setting_changed(change: Dictionary) -> void:
-	if change.get("key") != SETTING:
-		return
-	if _is_enabled():
-		if _adapter.in_match():
-			apply()
-	else:
-		_lifecycle.revert(_lifecycle.Scope.MATCH)
-
-
-func _is_enabled() -> bool:
-	return bool(_api.get_setting(SETTING, true))
 
 
 func _active_lights() -> Array[DirectionalLight3D]:

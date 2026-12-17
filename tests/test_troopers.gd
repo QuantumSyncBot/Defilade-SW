@@ -6,6 +6,7 @@ const FakeSoldier := preload("res://tests/fakes/soldier.gd")
 const STEP := 0.3
 
 var _api: RefCounted
+var _core: RefCounted  # held like main.gd does, the API keeps only callables
 var _soldiers: Array[Node] = []
 
 
@@ -13,8 +14,8 @@ func _setup() -> RefCounted:
 	_api = FakeApi.new()
 	_api.mod_dir = "res://mods/sw_units/"
 	_api.game = FakeGame.new()
-	var core: RefCounted = _api.load_script("../sw_core/core.gd").new(_api)
-	return _api.load_script("features/troopers/troopers.gd").new(_api, core)
+	_core = _api.load_script("../sw_core/core.gd").new(_api)
+	return _api.load_script("features/troopers/troopers.gd").new(_api, _core)
 
 
 func _spawn() -> Node:
@@ -59,7 +60,7 @@ func test_gives_up_on_soldiers_that_never_finish() -> void:
 	_spawn()
 	for i: int in 30:
 		_api.emit("tick", STEP)
-	assert_eq(troopers._detector.pending_count(), 0, "queue drained after timeout")
+	assert_eq(troopers._watch.pending_count(), 0, "queue drained after timeout")
 	assert_eq(_api.warnings.size(), 1, "timeout logged once")
 	_teardown()
 
@@ -69,7 +70,7 @@ func test_freed_soldier_leaves_queue() -> void:
 	_spawn().free()
 	_soldiers.clear()
 	_api.emit("tick", STEP)
-	assert_eq(troopers._detector.pending_count(), 0, "freed soldier dropped")
+	assert_eq(troopers._watch.pending_count(), 0, "freed soldier dropped")
 	_teardown()
 
 
