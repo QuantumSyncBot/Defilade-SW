@@ -8,6 +8,9 @@ extends RefCounted
 const SNAPSHOT_DELAY_SEC := 20.0
 const MARKER_NAME := "SwCoreProbeMarker"
 const TAG := "[adapter_probe] "
+## Fields the old unit optics relied on; their presence decides the EA design.
+const SOLDIER_FIELDS := ["team", "cls", "dead", "_skel", "_model", "_body"]
+const VEHICLE_FIELDS := ["team", "kind"]
 
 var _api: Object
 var _core: RefCounted
@@ -65,11 +68,29 @@ func _log_snapshot(adapter: RefCounted) -> void:
 		adapter.vehicles().size(),
 	]
 	_api.log_info(TAG + "team %d, soldiers %d, squads %d, vehicles %d" % units)
+	var soldier: Object = _log_fields(adapter.soldiers(), SOLDIER_FIELDS, "soldier")
+	_log_fields(adapter.vehicles(), VEHICLE_FIELDS, "vehicle")
+	var cls: Variant = soldier.get("cls") if soldier and "cls" in soldier else null
+	if cls is Object and "kind" in cls:
+		_api.log_info(TAG + "soldier cls.kind=%s" % cls.kind)
 
 
-func _describe(node: Node) -> String:
+## Logs which [param fields] exist on the first unit and returns that unit.
+func _log_fields(units: Array, fields: Array, label: String) -> Object:
+	var sample: Object = units[0] if not units.is_empty() else null
+	if sample == null:
+		_api.log_warn(TAG + "no %s to inspect" % label)
+		return null
+	var found: PackedStringArray = []
+	for field: String in fields:
+		found.append("%s=%s" % [field, str(sample.get(field)) if field in sample else "MISSING"])
+	_api.log_info(TAG + "%s %s: %s" % [label, _describe(sample), ", ".join(found)])
+	return sample
+
+
+func _describe(node: Object) -> String:
 	if node == null:
 		return "missing"
 	var script: Script = node.get_script()
 	var source: String = script.resource_path.get_file() if script else node.get_class()
-	return "%s (%s)" % [node.name, source]
+	return "%s (%s)" % [node.get("name"), source]
