@@ -1,8 +1,11 @@
 extends Node
-## Developer tools. Keeps itself thin: creates the core and the probes.
+## Developer tools. Keeps itself thin: creates the core, the probes and the tools.
 
 const CORE_PATH := "../sw_core/core.gd"
-const PROBES := ["probes/adapter_probe.gd"]
+const PROBES := [
+	"probes/adapter_probe.gd",
+	"tools/time_scale.gd",
+]
 
 var _core: RefCounted
 var _probes: Array[RefCounted] = []
