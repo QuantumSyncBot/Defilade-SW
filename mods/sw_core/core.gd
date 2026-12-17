@@ -20,6 +20,8 @@ const LIBRARY_DIR := "../sw_core/"
 const EVENT_MATCH_ENDED := "match_ended"
 
 var adapter: RefCounted
+## Unit-level reads (team, infantry class, rig), see unit_access.gd.
+var units: RefCounted
 ## Default lifecycle of the owning mod.
 var lifecycle: RefCounted
 
@@ -29,6 +31,7 @@ var _lifecycles: Array[RefCounted] = []
 
 func _init(api: Object) -> void:
 	adapter = _load_part(api, "game_adapter.gd").new(api)
+	units = _load_part(api, "unit_access.gd").new(adapter)
 	_lifecycle_script = _load_part(api, "lifecycle.gd")
 	lifecycle = create_lifecycle()
 	api.on(EVENT_MATCH_ENDED, _on_match_ended)

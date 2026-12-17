@@ -12,7 +12,7 @@ GODOT="${GODOT:-$(command -v godot || true)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/sw-tests.XXXXXX")"
 [ -n "${KEEP:-}" ] || trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/mods"
-cp -R mods/sw_core mods/sw_devtools mods/sw_world "$WORK/mods/"
+cp -R mods/sw_core mods/sw_devtools mods/sw_units mods/sw_world "$WORK/mods/"
 cp -R tests "$WORK/"
 # Other repos (e.g. the private research repo) add their mods and tests here.
 for d in ${EXTRA_MODS:-}; do cp -R "$d" "$WORK/mods/"; done
