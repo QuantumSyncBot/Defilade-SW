@@ -18,3 +18,16 @@ for mod in "$REPO"/mods/*/; do
   if [ -e "$target" ] && [ ! -L "$target" ]; then echo "WARNUNG: $target ist ein echter Ordner, nicht verändert"; continue; fi
   ln -sfn "${mod%/}" "$target"; echo "verlinkt: $name"
 done
+# Mods in the game folder that come from neither this repo nor PRIVATE_REPO (set in tools/local.env).
+[ -f "$REPO/tools/local.env" ] && . "$REPO/tools/local.env"
+for entry in "$GAME_MODS"/*; do
+  name="$(basename "$entry")"
+  [ "$name" = "DefiladeSE" ] && continue
+  source="$(readlink "$entry" || true)"
+  case "$source" in
+    "$REPO"/mods/*) ;;
+    "${PRIVATE_REPO:-$REPO}"/*) ;;
+    *) echo "HINWEIS: $name kommt aus keinem Repo (${source:-echter Ordner}), Experimente gehören in die private Werkbank" ;;
+  esac
+done
+

@@ -8,6 +8,10 @@ Star-Wars-Mod (Imperium = BLUFOR) für **Defilade Early Access** (Steam 5246700,
 3. `docs/handbuch/`: Gibt es bekannte Fallen dazu?
 4. `archive/demo/`: Wie war es in der Demo gelöst? Nur lesen und das Beste herauslösen, nicht blind kopieren.
 
+## Wohin mit der Arbeit
+- **Sauber und für Spieler:** hier, mit sw_core, Tests und Katalog-Eintrag.
+- **Quick and dirty, Testfahrzeuge, Probieren:** nicht hier, sondern in der privaten Werkbank (`PRIVATE_REPO` in `tools/local.env`, eine Zeile pro Experiment in deren README). Was bleiben soll, wird sauber hierher portiert.
+
 ## Struktur
 | Ordner | Inhalt |
 | --- | --- |
