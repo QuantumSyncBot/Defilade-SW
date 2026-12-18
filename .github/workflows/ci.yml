@@ -22,6 +22,8 @@ jobs:
         run: |
           files=$(find mods tests -name '*.gd' 2>/dev/null || true)
           if [ -n "$files" ]; then gdlint $files; fi
+      - name: catalog
+        run: tools/check_catalog.sh
 
   tests:
     runs-on: ubuntu-latest
