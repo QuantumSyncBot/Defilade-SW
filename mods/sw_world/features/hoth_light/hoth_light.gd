@@ -65,14 +65,14 @@ func _active_lights() -> Array[DirectionalLight3D]:
 
 func _apply_rules(target: Object, rules: Dictionary) -> void:
 	for property: String in rules.get("set", {}):
-		_set(target, property, _convert(target.get(property), rules.set[property]))
+		_apply_value(target, property, _convert(target.get(property), rules.set[property]))
 	for property: String in rules.get("at_least", {}):
-		_set(target, property, maxf(target.get(property), rules.at_least[property]))
+		_apply_value(target, property, maxf(target.get(property), rules.at_least[property]))
 	for property: String in rules.get("at_most", {}):
-		_set(target, property, minf(target.get(property), rules.at_most[property]))
+		_apply_value(target, property, minf(target.get(property), rules.at_most[property]))
 
 
-func _set(target: Object, property: String, value: Variant) -> void:
+func _apply_value(target: Object, property: String, value: Variant) -> void:
 	if target.get(property) != value:
 		_lifecycle.set_property(target, StringName(property), value)
 

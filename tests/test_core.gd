@@ -17,7 +17,7 @@ func test_shutdown_reverts_everything() -> void:
 	var api: RefCounted = FakeApi.new()
 	var core: RefCounted = api.load_script("../sw_core/core.gd").new(api)
 	var node := Node3D.new()
-	core.lifecycle.set_visible(node, false, core.lifecycle.Scope.MOD)
+	core.lifecycle.set_visible(node, false)
 	core.shutdown()
 	assert_true(node.visible, "reverted on shutdown")
 	node.free()

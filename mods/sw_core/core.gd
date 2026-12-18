@@ -109,7 +109,7 @@ func watch_spawns(
 ## Reverts every change of the owning mod. Call from [code]_mod_unload[/code].
 func shutdown() -> void:
 	for each: RefCounted in _lifecycles:
-		each.revert_all()
+		each.revert()
 	_timers.clear()
 	_features.clear()
 
@@ -131,14 +131,14 @@ func _on_switch_changed(
 	if change.get("key") != key:
 		return
 	if not is_on(key):
-		feature_lifecycle.revert(feature_lifecycle.Scope.MATCH)
+		feature_lifecycle.revert()
 	elif adapter.in_match():
 		apply.call()
 
 
 func _on_match_ended(_payload: Variant) -> void:
 	for each: RefCounted in _lifecycles:
-		each.revert(each.Scope.MATCH)
+		each.revert()
 
 
 func _prune(_elapsed: float) -> void:

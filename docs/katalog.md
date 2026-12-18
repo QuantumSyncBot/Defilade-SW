@@ -1,6 +1,8 @@
 # Katalog: was es schon gibt
 
 Vor jedem Neubau hier nachsehen. Jeder Eintrag nennt Ort, Herkunft (Demo-Datei) und Status.
+`tools/check_catalog.sh` (auch in CI) schlägt fehl, wenn eine Datei aus `sw_core/`, ein Feature-Ordner oder ein Devtool hier fehlt.
+Schnelle, schmutzige Experimente gehören nicht ins Repo, sondern in eine private Werkbank (Pfad in `tools/local.env` als `PRIVATE_REPO`).
 
 ## Werkzeuge (sw_core / sw_devtools)
 | Werkzeug | Ort | Herkunft in der Demo | Status |
@@ -12,6 +14,7 @@ Vor jedem Neubau hier nachsehen. Jeder Eintrag nennt Ort, Herkunft (Demo-Datei) 
 | Fassade pro Mod: Features laden, F9-Schalter, gedrosselter Tick | `sw_core/core.gd` | in jedem Feature einzeln (`register_setting`, Tick-Zähler) | fertig |
 | Neue Objekte bis „fertig aufgesetzt“ verfolgen | `sw_core/spawn_watch.gd` | `stormtrooper_helmet/main.gd` `observe()`/`_process()` | fertig, Live-Test offen |
 | Live-Prüfung Adapter und Rückbau | `sw_devtools/probes/adapter_probe.gd` | `ea_probe` (nicht im Repo) | fertig, live geprüft; loggt auch Soldaten- und Fahrzeugfelder |
+| Zeitraffer F10 (1×/2×/4×, zurück auf 1× am Matchende) | `sw_devtools/tools/time_scale.gd` | – | fertig; F10-Live-Test offen |
 | API-Dump | DefiladeSE F9 / `api.dump_game_api()` | – | läuft |
 | Welt-Analyse, Exporte | `sw_devtools/` | `asset_exporter` | offen |
 | Kampf-, Trupp-, Fahrzeugprobes | `sw_devtools/` | `fight_recorder`, `squad_probe`, `vehicle_probe`, `defilade_logger` | offen |
