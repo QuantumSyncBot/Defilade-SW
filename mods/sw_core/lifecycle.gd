@@ -93,14 +93,15 @@ func _push(undo: Callable, target: Object = null, key: String = "") -> void:
 	_entries.append(entry)
 
 
-func _restore_property(target: Object, property: StringName, value: Variant, key: String) -> void:
+## Undo targets are untyped: a typed parameter rejects an object the game has freed.
+func _restore_property(target: Variant, property: StringName, value: Variant, key: String) -> void:
 	_recorded.erase(key)
 	if _is_alive(target):
 		target.set(property, value)
 
 
 func _restore_surface(
-	mesh_instance: MeshInstance3D, surface: int, material: Material, key: String
+	mesh_instance: Variant, surface: int, material: Material, key: String
 ) -> void:
 	_recorded.erase(key)
 	if _is_alive(mesh_instance):
@@ -113,10 +114,10 @@ func _restore_instance(multimesh: MultiMesh, index: int, xform: Transform3D, key
 		multimesh.set_instance_transform(index, xform)
 
 
-func _free_node(node: Node) -> void:
+func _free_node(node: Variant) -> void:
 	if _is_alive(node):
 		node.queue_free()
 
 
-func _is_alive(target: Object) -> bool:
+func _is_alive(target: Variant) -> bool:
 	return target != null and is_instance_valid(target)
